@@ -67,4 +67,6 @@ O arquivo do workflow neste repositório foi **limpo antes de ser publicado**: o
 ## Equipe
 
 - Mariana: metodologia e construção da automação
-- _(adicione aqui os demais integrantes do grupo)_
+- Melissa Dourado
+- Frederico Celia
+- Manuel Flores
