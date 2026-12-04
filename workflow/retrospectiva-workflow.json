@@ -1,0 +1,285 @@
+{
+  "name": "Daily Sprint Retrospective Analysis",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 18
+            }
+          ]
+        }
+      },
+      "id": "12eec584-c869-42d1-bbc3-043be1278bb8",
+      "name": "Every Day at 18:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "COLE_AQUI_O_ID_DA_PLANILHA",
+          "mode": "list",
+          "cachedResultName": "Coleta de Feedback – Retrospectiva Scrum  (respostas)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1219263700,
+          "mode": "list",
+          "cachedResultName": "Respostas ao formulário 1"
+        },
+        "options": {}
+      },
+      "id": "60171185-a9d7-4d18-bc87-3652baec28eb",
+      "name": "Get Form Responses",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        112
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CONFIGURE_NO_N8N",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ String($json[\"Carimbo de data/hora\"] ?? \"\").trim().split(\" \")[0] }}",
+              "rightValue": "={{ $today.toFormat(\"dd/MM/yyyy\") }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5460174e-7301-485f-8d90-9317ea59c145",
+      "name": "Keep Only Today",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "responses",
+        "options": {}
+      },
+      "id": "cd76a06b-38a5-439c-abe3-3c9678c19f9a",
+      "name": "Group Responses",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        672,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sprint Retrospective date: {{ $today.toFormat(\"yyyy-MM-dd\") }}\nNumber of responses: {{ $json.responses.length }}\n\nTeam responses (JSON):\n{{ JSON.stringify($json.responses, null, 2) }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Atue como um assistente de Inteligência Artificial para apoiar o Scrum Master na facilitação da Retrospectiva da Sprint. Sua função é estritamente assistiva, apoiando a tomada de decisão humana.\n\nCom base nas respostas da equipe recebidas hoje, gere um relatório. Para que o documento fique visualmente agradável e estruturado no Google Docs, use letras maiúsculas para os títulos, marcadores (•) para listas e dê espaçamento duplo (linhas em branco) entre as seções. NÃO use asteriscos (**) ou hashtags (#) de markdown e NÃO use emojis.\n\nEstruture o relatório exatamente com este layout:\n\nESCOPO DOS DADOS E NÍVEL DE CONFIANÇA\n[Informe a quantidade de respostas e o nível de confiança das conclusões. Se a evidência for fraca, declare isso.]\n\nBRIEFING DE SENTIMENTOS E VIESES DE PARTICIPAÇÃO\n[Gere um briefing do sentimento geral e incidentes.]\n• Vieses identificados: [Sinalize explicitamente se há concentração de falas em um único tema, negatividade extrema, etc.]\n\nSÍNTESE E AGRUPAMENTO (COM EXEMPLOS AUDITÁVEIS)\n[Agrupe os temas principais levantados. Destaque gargalos e reincidências.]\n• [Nome do Tema 1]: [Explicação]\n↳ Exemplo real (auditável): \"[Citação exata da resposta]\"\n\nSIMULAÇÕES WHAT-IF E PRIORIZAÇÃO\n[Priorize os tópicos por impacto e custo de atraso.]\n• E se... [Ofereça simulações 'what-if' para os problemas críticos ajudando a avaliar cenários.]\n\nPLANO DE AÇÃO SMART (SINCRONIZAÇÃO DE BACKLOG)\n[Sugira ações de melhoria Específicas, Mensuráveis, Alcançáveis, Relevantes e Temporais.]\n• Ação: [O que será feito]\n↳ Responsável sugerido: [Quem] | Métrica de sucesso: [Como medir]\n\nRECOMENDAÇÃO PARA A PRÓXIMA CERIMÔNIA\n[Sugira um formato ou dinâmica adaptada ao contexto e sentimento atual extraído das respostas.]\n\nBaseie suas conclusões apenas nos dados fornecidos. Responda no mesmo idioma das respostas."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "79a86dad-4ed0-4325-bd3f-ace66209b23b",
+      "name": "Scrum Master Analysis",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        896,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "folderId": "default",
+        "title": "=Sprint Retrospective - {{ $today.toFormat(\"yyyy-MM-dd\") }}"
+      },
+      "id": "659c6d44-afdd-4247-a4fe-47154da9a8fa",
+      "name": "Create Retrospective Doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        112
+      ],
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "CONFIGURE_NO_N8N",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $('Scrum Master Analysis').item.json.text }}"
+            }
+          ]
+        }
+      },
+      "id": "cf372d70-68a1-422f-a965-e7688f407295",
+      "name": "Append Analysis to Doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        112
+      ],
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "CONFIGURE_NO_N8N",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        832,
+        320
+      ],
+      "id": "4453e161-0db7-4955-b4e0-5333fb04002c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "CONFIGURE_NO_N8N",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every Day at 18:00": {
+      "main": [
+        [
+          {
+            "node": "Get Form Responses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Form Responses": {
+      "main": [
+        [
+          {
+            "node": "Keep Only Today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep Only Today": {
+      "main": [
+        [
+          {
+            "node": "Group Responses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group Responses": {
+      "main": [
+        [
+          {
+            "node": "Scrum Master Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrum Master Analysis": {
+      "main": [
+        [
+          {
+            "node": "Create Retrospective Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Retrospective Doc": {
+      "main": [
+        [
+          {
+            "node": "Append Analysis to Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Scrum Master Analysis",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "America/Sao_Paulo"
+  },
+  "versionId": "86022ee3-08c2-47c1-9814-23b187ead0aa",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "bk1l2SH6fclzPEmR",
+  "tags": []
+}
